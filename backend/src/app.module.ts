@@ -7,6 +7,7 @@ import { UsersModule } from './users/users.module.js';
 import { PostsModule } from './posts/posts.module.js';
 import { CommentsModule } from './comments/comments.module.js';
 import { StatsModule } from './stats/stats.module.js';
+import { SharesModule } from './shares/shares.module.js';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { StatsModule } from './stats/stats.module.js';
     PostsModule,
     CommentsModule,
     StatsModule,
+    SharesModule,
   ],
   controllers: [],
   providers: [],

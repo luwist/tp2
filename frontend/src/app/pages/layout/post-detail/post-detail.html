@@ -24,6 +24,7 @@
     <app-post-card
       [post]="currentPost"
       (likeToggled)="onLikeToggled(currentPost)"
+      (saveToggled)="onSaveToggled(currentPost)"
       (deleteRequested)="onDeleteRequested($event)"
     />
 

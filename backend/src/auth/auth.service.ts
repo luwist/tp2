@@ -118,6 +118,13 @@ export class AuthService {
       throw new NotFoundException('User not found');
     }
 
+    if (!user.isActive) {
+      throw new ForbiddenException({
+        code: 'ACCOUNT_DISABLED',
+        message: 'Account is disabled',
+      });
+    }
+
     return { valid: true, user: user };
   }
 

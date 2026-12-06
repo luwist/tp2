@@ -45,6 +45,7 @@ export class PostDetail implements OnInit {
   private readonly auth = inject(AuthService);
 
   private readonly pendingLikes = new Set<string>();
+  private readonly pendingSaves = new Set<string>();
   private postId = '';
 
   protected readonly maxLength = MAX_COMMENT_LENGTH;
@@ -239,6 +240,30 @@ export class PostDetail implements OnInit {
               summary: 'Error al eliminar la publicación',
             }),
         }),
+    });
+  }
+
+  protected onSaveToggled(post: any) {
+    if (this.pendingSaves.has(post._id)) return;
+    this.pendingSaves.add(post._id);
+    const wasSaved = post.savedByMe;
+    this.patchPost({ savedByMe: !wasSaved });
+    const request$ = wasSaved ? this.postService.unsave(post._id) : this.postService.save(post._id);
+    request$.pipe(finalize(() => this.pendingSaves.delete(post._id))).subscribe({
+      next: (res) => {
+        this.patchPost(res);
+        this.messageService.add({
+          severity: wasSaved ? 'error' : 'success',
+          summary: wasSaved ? 'Publicación quitada de guardados' : 'Publicación guardada',
+        });
+      },
+      error: () => {
+        this.patchPost({ savedByMe: wasSaved });
+        this.messageService.add({
+          severity: 'error',
+          summary: 'No se pudo actualizar el guardado',
+        });
+      },
     });
   }
 

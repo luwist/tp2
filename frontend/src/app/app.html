@@ -3,3 +3,7 @@
 }
 
 <router-outlet />
+
+@defer (when accountStatus.disabledDialogVisible()) {
+  <app-account-deactivated-dialog />
+}

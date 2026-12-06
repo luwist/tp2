@@ -1,0 +1,76 @@
+<p-toast position="top-center" />
+
+<p-dialog
+  header="Editar perfil"
+  styleClass="edit-profile__dialog"
+  [draggable]="false"
+  [modal]="true"
+  [resizable]="false"
+  [style]="{ width: '36rem', maxWidth: '95vw' }"
+  [visible]="visible()"
+  (onHide)="close()"
+  (visibleChange)="visible.set($event)"
+>
+  <form class="fields" novalidate [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="field field--avatar">
+      <app-avatar-uploader [initialUrl]="profile()?.avatarUrl ?? null" (fileSelected)="onfileSelected($event)" />
+    </div>
+
+    <div class="fields__row">
+      <div class="field">
+        <label class="field__label">Nombre</label>
+        <input type="text" pInputText placeholder="Nombre" formControlName="firstName" />
+        @if (getFormControl('firstName')?.invalid && (getFormControl('firstName')?.touched || getFormControl('firstName')?.dirty)) {
+          @if (getFormControl('firstName')?.hasError('required')) {
+            <p class="field__error">El campo es obligatorio.</p>
+          }
+        }
+      </div>
+
+      <div class="field">
+        <label class="field__label">Apellido</label>
+        <input type="text" pInputText placeholder="Apellido" formControlName="lastName" />
+        @if (getFormControl('lastName')?.invalid && (getFormControl('lastName')?.touched || getFormControl('lastName')?.dirty)) {
+          @if (getFormControl('lastName')?.hasError('required')) {
+            <p class="field__error">El campo es obligatorio.</p>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field__label">Nombre de usuario</label>
+      <input type="text" pInputText placeholder="Nombre de usuario" formControlName="username" />
+      @if (getFormControl('username')?.invalid && (getFormControl('username')?.touched || getFormControl('username')?.dirty)) {
+        @if (getFormControl('username')?.hasError('required')) {
+          <p class="field__error">El campo es obligatorio.</p>
+        }
+      }
+    </div>
+
+    <div class="field">
+      <label class="field__label">Bio</label>
+      <textarea pTextarea formControlName="bio"></textarea>
+      @if (getFormControl('bio')?.invalid && (getFormControl('bio')?.touched || getFormControl('bio')?.dirty)) {
+        @if (getFormControl('bio')?.hasError('required')) {
+          <p class="field__error">El campo es obligatorio.</p>
+        }
+      }
+    </div>
+
+    <div class="edit-profile__actions">
+      <p-button
+        label="Cancelar"
+        styleClass="edit-profile__button"
+        type="button"
+        (onClick)="close()"
+      />
+      <p-button
+        label="Guardar cambios"
+        [disabled]="form.invalid || isLoading()"
+        styleClass="edit-profile__button edit-profile__button--primary"
+        type="submit"
+      />
+    </div>
+  </form>
+</p-dialog>

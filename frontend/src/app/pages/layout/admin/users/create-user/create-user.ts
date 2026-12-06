@@ -109,18 +109,23 @@ export class CreateUser {
     });
   }
 
-  protected async onSubmit() {
+  protected onSubmit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
 
       return;
     }
 
+    if (this.isLoading()) {
+      return;
+    }
+
+    this.isLoading.set(true);
+
     const data = this.form.getRawValue();
 
     this.userService.create(data).subscribe({
       next: (response) => {
-        console.log('User created successfully:', response);
         this.isLoading.set(false);
 
         this.messageService.add({
@@ -137,7 +142,7 @@ export class CreateUser {
         console.error('Error creating user:', error);
         this.messageService.add({
           severity: 'error',
-          summary: 'No pudimos publicar',
+          summary: 'No pudimos crear el usuario',
           detail: 'Algo salió mal. Intentá de nuevo.',
         });
 

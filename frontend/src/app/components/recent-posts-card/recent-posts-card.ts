@@ -1,4 +1,4 @@
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { Component, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { UserService } from '@app/services';
 import { TimeAgoPipe } from '@app/pipes';
@@ -10,7 +10,7 @@ import { finalize } from 'rxjs';
   templateUrl: './recent-posts-card.html',
   styleUrl: './recent-posts-card.scss',
 })
-export class RecentPostsCard implements OnInit {
+export class RecentPostsCard {
   private readonly userService = inject(UserService);
 
   readonly posts = input<any[]>([]);
@@ -19,18 +19,28 @@ export class RecentPostsCard implements OnInit {
 
   protected readonly loadedPosts = signal<any[]>([]);
 
-  ngOnInit() {
-    const username = this.username();
-    if (!username) return;
+  constructor() {
+    effect((onCleanup) => {
+      const username = this.username();
 
-    this.isLoading.set(true);
-    this.userService
-      .getPosts(username)
-      .pipe(finalize(() => this.isLoading.set(false)))
-      .subscribe({
-        next: (posts) => this.loadedPosts.set(posts.slice(0, 5)),
-        error: () => this.loadedPosts.set([]),
-      });
+      if (!username) {
+        this.loadedPosts.set([]);
+        this.isLoading.set(false);
+        return;
+      }
+
+      this.isLoading.set(true);
+
+      const subscription = this.userService
+        .getPosts(username)
+        .pipe(finalize(() => this.isLoading.set(false)))
+        .subscribe({
+          next: (posts) => this.loadedPosts.set(posts.slice(0, 5)),
+          error: () => this.loadedPosts.set([]),
+        });
+
+      onCleanup(() => subscription.unsubscribe());
+    });
   }
 
   protected get visiblePosts() {

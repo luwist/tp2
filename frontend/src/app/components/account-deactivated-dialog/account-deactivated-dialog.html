@@ -1,0 +1,30 @@
+<p-dialog
+  styleClass="account-deactivated__dialog"
+  [closeOnEscape]="false"
+  [closable]="false"
+  [dismissableMask]="false"
+  [draggable]="false"
+  [modal]="true"
+  [resizable]="false"
+  [showHeader]="false"
+  [style]="{ width: '28rem', maxWidth: '95vw' }"
+  [visible]="accountStatus.disabledDialogVisible()"
+>
+  <div class="account-deactivated">
+    <span class="account-deactivated__badge" aria-hidden="true">!</span>
+
+    <h2 class="account-deactivated__title">Tu cuenta fue deshabilitada</h2>
+
+    <p class="account-deactivated__text">
+      Un administrador desactivó tu cuenta mientras estabas usando dessin, por lo que ya no podés
+      continuar. Si creés que es un error, comunicate con un administrador.
+    </p>
+
+    <p-button
+      label="Cerrar sesión"
+      styleClass="account-deactivated__button"
+      type="button"
+      (onClick)="accountStatus.logout()"
+    />
+  </div>
+</p-dialog>

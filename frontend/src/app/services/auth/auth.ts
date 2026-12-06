@@ -20,6 +20,7 @@ export class AuthService {
   );
 
   readonly user = this._user.asReadonly();
+  readonly currentUser = this.user;
   readonly token = this._token.asReadonly();
 
   readonly isChecking = computed(() => this._status() === 'checking');
@@ -95,6 +96,12 @@ export class AuthService {
   logout() {
     this.clearSession();
     this.router.navigate(['/login']);
+  }
+
+  updateUser(user: any) {
+    const merged = { ...(this._user() ?? {}), ...user };
+    localStorage.setItem('user', JSON.stringify(merged));
+    this._user.set(merged);
   }
 
   clearSession() {

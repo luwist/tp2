@@ -44,6 +44,7 @@ export class PostsService {
       author: user._id,
       isActive: true,
       likes: [],
+      savedBy: [],
       commentsCount: 0,
       createdAt: new Date(),
     });
@@ -69,10 +70,11 @@ export class PostsService {
       this.postsRepository.countListPost(me),
     ]);
 
-    const data = posts.map(({ likes = [], ...rest }) => ({
+    const data = posts.map(({ likes = [], savedBy = [], ...rest }) => ({
       ...rest,
       likesCount: likes.length,
       likedByMe: likes.some((likeId: any) => likeId.equals(me)),
+      savedByMe: savedBy.some((id: any) => id.equals(me)),
     }));
 
     const totalPages = Math.ceil(totalRecords / FEED_PAGE_SIZE);
@@ -110,12 +112,13 @@ export class PostsService {
 
     const me = new Types.ObjectId(user._id);
 
-    const { likes = [], ...rest } = post;
+    const { likes = [], savedBy = [], ...rest } = post;
 
     return {
       ...rest,
       likesCount: likes.length,
       likedByMe: likes.some((likeId: any) => likeId.equals(me)),
+      savedByMe: savedBy.some((id: any) => id.equals(me)),
     };
   }
 
@@ -145,8 +148,8 @@ export class PostsService {
     });
 
     return {
-      likesCount: post.likes.length,
-      likedByMe: post.likes.some((id) => id.equals(user._id)),
+      likesCount: (post.likes ?? []).length,
+      likedByMe: (post.likes ?? []).some((id: any) => id.equals(user._id)),
     };
   }
 
@@ -170,9 +173,48 @@ export class PostsService {
     }
 
     return {
-      likesCount: post.likes.length,
-      likedByMe: post.likes.some((id) => id.equals(user._id)),
+      likesCount: (post.likes ?? []).length,
+      likedByMe: (post.likes ?? []).some((id: any) => id.equals(user._id)),
     };
+  }
+
+  async save(postId: string, username: string) {
+    const user = await this.usersRepository.findByEmailOrUsername(username);
+    if (!user) throw new NotFoundException('User not found');
+    if (!isValidObjectId(postId)) throw new BadRequestException('Invalid post id');
+
+    const post = await this.postsRepository.findByIdAndUpdate(postId, {
+      $addToSet: { savedBy: new Types.ObjectId(user._id) },
+    });
+    if (!post) throw new NotFoundException('Post not found');
+
+    return { savedByMe: (post.savedBy ?? []).some((id: any) => id.equals(user._id)) };
+  }
+
+  async unsave(postId: string, username: string) {
+    const user = await this.usersRepository.findByEmailOrUsername(username);
+    if (!user) throw new NotFoundException('User not found');
+    if (!isValidObjectId(postId)) throw new BadRequestException('Invalid post id');
+
+    const post = await this.postsRepository.findByIdAndUpdate(postId, {
+      $pull: { savedBy: new Types.ObjectId(user._id) },
+    });
+    if (!post) throw new NotFoundException('Post not found');
+
+    return { savedByMe: (post.savedBy ?? []).some((id: any) => id.equals(user._id)) };
+  }
+
+  async getSaved(username: string) {
+    const user = await this.usersRepository.findByEmailOrUsername(username);
+    if (!user) throw new NotFoundException('User not found');
+    const me = new Types.ObjectId(user._id);
+    const posts = await this.postsRepository.findSavedByUser(me);
+    return posts.map(({ likes = [], savedBy = [], ...rest }: any) => ({
+      ...rest,
+      likesCount: likes.length,
+      likedByMe: likes.some((likeId: any) => likeId.equals(me)),
+      savedByMe: true,
+    }));
   }
 
   async delete(postId: string, username: string) {

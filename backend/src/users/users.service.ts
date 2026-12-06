@@ -1,17 +1,19 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { UsersRepository } from './users.repository.js';
 import { PostsRepository } from '../posts/posts.repository.js';
-import { Role } from '../common/enums/role.enum.js';
 import { PasswordHasher } from '@nestjs/authentication';
 import { StorageService } from '../common/storage/storage.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { EventsRepository } from '../stats/events.repository.js';
 import { EventType } from '../stats/entities/stat-event.entity.js';
+import { UpdateProfileDto } from './dto/update-profile.dto.js';
+import { Role } from '../common/enums/role.enum.js';
 
 @Injectable()
 export class UsersService {
@@ -35,6 +37,16 @@ export class UsersService {
     }
 
     return this.usersRepository.findAll();
+  }
+
+  async getDirectory(currentUsername: string) {
+    const user = await this.usersRepository.findByEmailOrUsername(currentUsername);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return this.usersRepository.findDirectory(String(user._id));
   }
 
   async setActive(id: string, isActive: boolean) {
@@ -68,9 +80,21 @@ export class UsersService {
 
     const posts = await this.postsRepository.findListPostByUserId(user._id);
 
+    const viewer = viewerUsername
+      ? await this.usersRepository.findByEmailOrUsername(viewerUsername)
+      : null;
+    const viewerId = viewer?._id;
+
+    const mappedPosts = posts.map(({ likes = [], savedBy = [], ...rest }: any) => ({
+      ...rest,
+      likesCount: likes.length,
+      likedByMe: viewerId ? likes.some((id: any) => id.equals(viewerId)) : false,
+      savedByMe: viewerId ? savedBy.some((id: any) => id.equals(viewerId)) : false,
+    }));
+
     return {
       ...user,
-      posts: posts,
+      posts: mappedPosts,
     };
   }
 
@@ -79,12 +103,10 @@ export class UsersService {
     file: Express.Multer.File,
     username: string,
   ) {
-    const userAdmin = await this.usersRepository.findByEmailOrUsername(
-      dto.username,
-    );
+    const requester = await this.usersRepository.findByEmailOrUsername(username);
 
-    if (userAdmin && userAdmin.role !== 'admin') {
-      throw new Error('ñao ñao');
+    if (!requester || requester.role !== Role.Admin) {
+      throw new ForbiddenException('Admin access required');
     }
 
     if (dto.password !== dto.confirmPassword) {
@@ -112,7 +134,7 @@ export class UsersService {
       this.passwordHasher.hash(dto.password),
     ]);
 
-    await this.usersRepository.create({
+    const createdUser = await this.usersRepository.create({
       firstName: dto.firstName,
       lastName: dto.lastName,
       username: dto.username,
@@ -125,6 +147,46 @@ export class UsersService {
       isActive: true,
     });
 
-    return 'Creado correctamente';
+    return {
+      _id: createdUser._id,
+      firstName: createdUser.firstName,
+      lastName: createdUser.lastName,
+      username: createdUser.username,
+      email: createdUser.email,
+      avatarUrl: createdUser.avatarUrl,
+      role: createdUser.role,
+      isActive: createdUser.isActive,
+    };
+  }
+
+  async updateProfile(
+    currentUsername: string,
+    dto: UpdateProfileDto,
+    file?: Express.Multer.File,
+  ) {
+    const user = await this.usersRepository.findByEmailOrUsername(currentUsername);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (dto.username !== user.username) {
+      const existingUsername = await this.usersRepository.findByEmailOrUsername(dto.username);
+      if (existingUsername && String(existingUsername._id) !== String(user._id)) {
+        throw new ConflictException('Username is already in use');
+      }
+    }
+
+    const avatarUrl = file ? await this.storageService.upload(file) : user.avatarUrl;
+
+    const updated = await this.usersRepository.updateProfile(String(user._id), {
+      firstName: dto.firstName,
+      lastName: dto.lastName,
+      username: dto.username,
+      bio: dto.bio,
+      avatarUrl,
+    } as any);
+
+    return updated;
   }
 }

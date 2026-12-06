@@ -47,34 +47,59 @@ export class PostsRepository {
         .exec();
     }
 
-    return await this.postModel
-      .aggregate([
-        { $match: filter },
+    const pipeline: any[] = [{ $match: filter }];
+
+    if (sortBy === PostSort.Likes) {
+      pipeline.push(
         { $addFields: { likesCount: { $size: { $ifNull: ['$likes', []] } } } },
         { $sort: { likesCount: -1, createdAt: -1, _id: -1 } },
-        { $skip: skip },
-        { $limit: limit },
+      );
+    } else if (sortBy === PostSort.Saves) {
+      pipeline.push(
+        { $addFields: { savesCount: { $size: { $ifNull: ['$savedBy', []] } } } },
+        { $sort: { savesCount: -1, createdAt: -1, _id: -1 } },
+      );
+    } else if (sortBy === PostSort.Shares) {
+      pipeline.push(
         {
           $lookup: {
-            from: 'users',
-            localField: 'author',
-            foreignField: '_id',
-            as: 'author',
-            pipeline: [
-              {
-                $project: {
-                  firstName: 1,
-                  lastName: 1,
-                  username: 1,
-                  avatarUrl: 1,
-                },
-              },
-            ],
+            from: 'shares',
+            localField: '_id',
+            foreignField: 'post',
+            as: 'postShares',
           },
         },
-        { $unwind: '$author' },
-      ])
-      .exec();
+        { $addFields: { sharesCount: { $size: '$postShares' } } },
+        { $sort: { sharesCount: -1, createdAt: -1, _id: -1 } },
+        { $project: { postShares: 0 } },
+      );
+    }
+
+    pipeline.push(
+      { $skip: skip },
+      { $limit: limit },
+      {
+        $lookup: {
+          from: 'users',
+          localField: 'author',
+          foreignField: '_id',
+          as: 'author',
+          pipeline: [
+            {
+              $project: {
+                firstName: 1,
+                lastName: 1,
+                username: 1,
+                avatarUrl: 1,
+              },
+            },
+          ],
+        },
+      },
+      { $unwind: '$author' },
+    );
+
+    return await this.postModel.aggregate(pipeline).exec();
   }
 
   async countListPost(userId: Types.ObjectId) {
@@ -101,7 +126,6 @@ export class PostsRepository {
         update,
         { new: true },
       )
-      .select('likes')
       .lean();
   }
 
@@ -121,6 +145,15 @@ export class PostsRepository {
         { new: true },
       )
       .select('_id')
+      .lean()
+      .exec();
+  }
+
+  async findSavedByUser(userId: Types.ObjectId) {
+    return await this.postModel
+      .find({ isActive: true, savedBy: userId })
+      .sort({ createdAt: -1 })
+      .populate('author', 'firstName lastName username avatarUrl')
       .lean()
       .exec();
   }

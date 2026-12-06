@@ -79,6 +79,35 @@
       }
     </button>
   </form>
+
+  <section class="quick-access" aria-label="Accesos rápidos">
+    <div class="quick-access__divider"><span>Accesos rápidos</span></div>
+
+    <div class="quick-access__list">
+      @for (account of quickAccounts; track account.username) {
+        <button
+          type="button"
+          class="quick-access__item"
+          [disabled]="isLoading()"
+          (click)="onQuickLogin(account)"
+        >
+          <span
+            class="quick-access__role"
+            [class.quick-access__role--admin]="account.role === 'Admin'"
+          >
+            {{ account.role }}
+          </span>
+
+          <span class="quick-access__info">
+            <span class="quick-access__username">&#64;{{ account.username }}</span>
+            <span class="quick-access__email">{{ account.email }}</span>
+          </span>
+
+          <span class="quick-access__arrow" aria-hidden="true">&#8594;</span>
+        </button>
+      }
+    </div>
+  </section>
 </app-auth>
 
 <app-account-disabled [(visible)]="disabledDialogVisible" />

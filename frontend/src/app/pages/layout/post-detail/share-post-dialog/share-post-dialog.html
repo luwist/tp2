@@ -1,0 +1,60 @@
+<p-dialog
+  header="Compartir publicación"
+  styleClass="share-dialog"
+  [draggable]="false"
+  [modal]="true"
+  [resizable]="false"
+  [style]="{ width: '30rem', maxWidth: '95vw' }"
+  [visible]="visible()"
+  (onHide)="close()"
+  (visibleChange)="visible.set($event)"
+>
+  <p class="share-dialog__hint">Elegí un usuario para compartirle esta publicación.</p>
+
+  <input
+    pInputText
+    type="text"
+    class="share-dialog__search"
+    placeholder="Buscar por nombre o usuario..."
+    [ngModel]="search()"
+    (ngModelChange)="onSearch($event)"
+  />
+
+  <div class="share-dialog__list">
+    @if (loading()) {
+      <p class="share-dialog__state">Cargando usuarios...</p>
+    } @else if (filteredUsers().length === 0) {
+      <p class="share-dialog__state">No encontramos usuarios.</p>
+    } @else {
+      @for (user of filteredUsers(); track user._id) {
+        <button
+          type="button"
+          class="share-dialog__user"
+          [class.share-dialog__user--selected]="selectedUsername() === user.username"
+          (click)="select(user.username)"
+        >
+          <img class="share-dialog__avatar" [src]="user.avatarUrl" [alt]="user.firstName" />
+          <span class="share-dialog__identity">
+            <span class="share-dialog__name">{{ user.firstName }} {{ user.lastName }}</span>
+            <span class="share-dialog__username">&#64;{{ user.username }}</span>
+          </span>
+          @if (selectedUsername() === user.username) {
+            <span class="share-dialog__check" aria-hidden="true">✓</span>
+          }
+        </button>
+      }
+    }
+  </div>
+
+  <div class="share-dialog__actions">
+    <button type="button" class="share-dialog__button" (click)="close()">Cancelar</button>
+    <button
+      type="button"
+      class="share-dialog__button share-dialog__button--primary"
+      [disabled]="!selectedUsername() || sharing()"
+      (click)="confirm()"
+    >
+      {{ sharing() ? 'Compartiendo...' : 'Compartir' }}
+    </button>
+  </div>
+</p-dialog>

@@ -75,7 +75,7 @@
 
         @if (
           getFormControl('username')?.invalid &&
-          (getFormControl('username')?.touched || getFormControl('lusernameastName')?.dirty)
+          (getFormControl('username')?.touched || getFormControl('username')?.dirty)
         ) {
           @if (getFormControl('username')?.hasError('required')) {
             <p class="field__error">El campo es obligatorio.</p>
@@ -129,7 +129,7 @@
         pInputText
         formControlName="birthDate"
         pInputMask="99/99/9999"
-        placeholder="mm/dd/yyyy"
+        placeholder="dd/mm/yyyy"
       />
 
       @if (
@@ -189,7 +189,7 @@
       />
       <p-button
         label="Crear usuario"
-        [disabled]="form.invalid"
+        [disabled]="form.invalid || isLoading()"
         styleClass="create-user__button create-user__button--primary"
         type="submit"
       />

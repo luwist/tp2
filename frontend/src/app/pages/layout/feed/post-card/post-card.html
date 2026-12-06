@@ -7,13 +7,15 @@
           alt=""
           class="post-card__avatar"
           [routerLink]="['/', post().author.username]"
+          (click)="$event.stopPropagation()"
         />
         <div class="post-card__author">
-          <span class="post-card__name" [routerLink]="['/', post().author.username]">
+          <span class="post-card__name" [routerLink]="['/', post().author.username]" (click)="$event.stopPropagation()">
             {{ post().author.firstName }} {{ post().author.lastName }}
           </span>
           <a
             class="post-card__username"
+            [routerLink]="['/', post().author.username]"
             [attr.aria-label]="'Ver perfil de @' + post().author.username"
             (click)="$event.stopPropagation()"
             >&#64;{{ post().author.username }}</a
@@ -24,32 +26,34 @@
       <span class="post-card__time-ago">{{ post().createdAt | timeAgo }}</span>
     }
 
-    @if (isOwner() || isAdmin()) {
-      <div>
-        <button
-          type="button"
-          class="post-card__menu"
-          aria-label="Más opciones"
-          aria-haspopup="true"
-          (click)="menu.toggle($event)"
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 20 20"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
+    <div class="post-card__header-actions">
+      @if (isOwner() || isAdmin()) {
+        <div>
+          <button
+            type="button"
+            class="post-card__menu"
+            aria-label="Más opciones"
+            aria-haspopup="true"
+            (click)="menu.toggle($event); $event.stopPropagation()"
           >
-            <path
-              d="M4.167 11.667a1.667 1.667 0 1 0 0-3.334 1.667 1.667 0 0 0 0 3.334m11.666 0a1.667 1.667 0 1 0 0-3.334 1.667 1.667 0 0 0 0 3.334m-5.833 0a1.667 1.667 0 1 0 0-3.334 1.667 1.667 0 0 0 0 3.334"
-              fill="#17171F"
-            />
-          </svg>
-        </button>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M4.167 11.667a1.667 1.667 0 1 0 0-3.334 1.667 1.667 0 0 0 0 3.334m11.666 0a1.667 1.667 0 1 0 0-3.334 1.667 1.667 0 0 0 0 3.334m-5.833 0a1.667 1.667 0 1 0 0-3.334 1.667 1.667 0 0 0 0 3.334"
+                fill="#17171F"
+              />
+            </svg>
+          </button>
 
-        <p-menu #menu [model]="menuItems" [popup]="true" />
-      </div>
-    }
+          <p-menu #menu [model]="menuItems" [popup]="true" />
+        </div>
+      }
+    </div>
   </header>
 
   <h2 class="post-card__title">{{ post().title }}</h2>
@@ -64,8 +68,8 @@
     {{ post().createdAt | date: 'dd/MM/yyyy · hh:mm a' }}
   </time>
 
-  @if (showAuthor()) {
-    <footer class="post-card__footer">
+  <footer class="post-card__footer">
+    <div class="post-card__footer-group">
       <button
         type="button"
         class="post-card__action"
@@ -127,6 +131,48 @@
 
         <span>{{ post().commentsCount ?? 0 }}</span>
       </button>
-    </footer>
-  }
+    </div>
+
+    <div class="post-card__footer-group">
+      <button
+        type="button"
+        class="post-card__action post-card__action--icon"
+        [class.post-card__action--saved]="post().savedByMe"
+        [attr.aria-pressed]="post().savedByMe"
+        [attr.aria-label]="post().savedByMe ? 'Quitar de guardados' : 'Guardar publicación'"
+        [attr.title]="post().savedByMe ? 'Quitar de guardados' : 'Guardar publicación'"
+        (click)="$event.stopPropagation(); onSaveClick()"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path
+            class="post-card__icon-save"
+            d="M6 4.5h12a.5.5 0 0 1 .5.5v14.2a.5.5 0 0 1-.8.4L12 15.2 6.3 19.6a.5.5 0 0 1-.8-.4V5a.5.5 0 0 1 .5-.5Z"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="post-card__action post-card__action--icon"
+        aria-label="Compartir publicación"
+        title="Compartir publicación"
+        (click)="$event.stopPropagation(); shareVisible.set(true)"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="6" cy="12" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <app-share-post-dialog
+    [(visible)]="shareVisible"
+    [postId]="post()._id"
+    [postTitle]="post().title"
+  />
 </article>

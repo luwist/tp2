@@ -10,9 +10,6 @@ export class PostService {
   private readonly auth = inject(AuthService);
 
   getFeed(page: number, sortBy: any = 'date') {
-    console.log('PAGINATION');
-    console.log(page);
-
     return this.http.get<any>(`${environment.apiUrl}/posts`, {
       params: { page, sortBy },
     });
@@ -23,7 +20,6 @@ export class PostService {
   }
 
   delete(postId: string) {
-    console.log(`BORRAR POST CON ID ${postId}`);
     return this.http.delete<any>(`${environment.apiUrl}/posts/${postId}`);
   }
 
@@ -33,5 +29,17 @@ export class PostService {
 
   unlike(postId: string) {
     return this.http.delete<any>(`${environment.apiUrl}/posts/${postId}/like`);
+  }
+
+  save(postId: string) {
+    return this.http.post<any>(`${environment.apiUrl}/posts/${postId}/save`, {});
+  }
+
+  unsave(postId: string) {
+    return this.http.delete<any>(`${environment.apiUrl}/posts/${postId}/save`);
+  }
+
+  getSaved() {
+    return this.http.get<any[]>(`${environment.apiUrl}/posts/saved`);
   }
 }

@@ -47,10 +47,11 @@ export class AuthService {
   }
 
   logout(): void {
-    localStorage.removeItem('currentUser');
+    this.clearSession();
+  }
 
-    this._token.set(null);
-    this.currentUserSubject.next(null);
+  checkStatus() {
+    return this.http.get<{ valid: boolean; user: User }>(`${environment.apiUrl}/auth/me`);
   }
 
   refreshToken() {
@@ -122,11 +123,20 @@ export class AuthService {
     this._token.set(response.token);
   }
 
+  updateUser(user: any) {
+    const merged = { ...(this.currentUser() ?? {}), ...user };
+    const stored = localStorage.getItem('currentUser');
+    const parsed = stored ? JSON.parse(stored) : {};
+    localStorage.setItem('currentUser', JSON.stringify({ ...parsed, user: merged }));
+    this.currentUser.set(merged as any);
+  }
+
   clearSession() {
     console.log('SE BORRA EL TOKEN?????');
     localStorage.removeItem('currentUser');
 
-    // this._token.set(null);
+    this._token.set(null);
+    this.currentUserSubject.next(null);
     this.currentUser.set(null);
     this._status.set('unauthenticated');
   }

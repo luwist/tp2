@@ -6,3 +6,116 @@
 .button--form {
   width: 100%;
 }
+
+.quick-access {
+  margin-top: 32px;
+
+  &__divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #6b6b76;
+
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      height: 2px;
+      background: repeating-linear-gradient(
+        90deg,
+        #17171f 0 6px,
+        transparent 6px 12px
+      );
+      opacity: 0.25;
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 14px;
+    background: #fffdf7;
+    color: #17171f;
+    border: 2px solid #17171f;
+    border-radius: 14px;
+    box-shadow: 3px 3px 0 #17171f;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.12s ease,
+      background 0.12s ease;
+
+    &:hover:not(:disabled) {
+      background: #ffefbf;
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 #17171f;
+    }
+
+    &:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #17171f;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  &__role {
+    flex-shrink: 0;
+    padding: 3px 9px;
+    background: #e7e7ea;
+    border: 2px solid #17171f;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+
+    &--admin {
+      background: #c6f432;
+    }
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  &__username {
+    font-weight: 800;
+    font-size: 14px;
+  }
+
+  &__email {
+    font-size: 12px;
+    color: #6b6b76;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__arrow {
+    margin-left: auto;
+    font-size: 18px;
+    font-weight: 800;
+  }
+}

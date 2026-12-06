@@ -29,6 +29,13 @@ export class Post {
   })
   likes: Types.ObjectId[];
 
+  @Prop({
+    type: [{ type: Types.ObjectId, ref: 'User' }],
+    default: [],
+    index: true,
+  })
+  savedBy: Types.ObjectId[];
+
   @Prop({ default: 0 })
   commentsCount: number;
 

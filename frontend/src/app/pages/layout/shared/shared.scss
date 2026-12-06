@@ -1,0 +1,132 @@
+$ink: #17171f;
+$accent: #ffc531;
+
+.shared-page {
+  width: 720px;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 24px 0 56px;
+}
+
+.shared-page__header {
+  margin-bottom: 24px;
+}
+
+.shared-page__title {
+  margin: 0 0 6px;
+  color: $ink;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.shared-page__subtitle {
+  margin: 0;
+  color: #5b5b66;
+  font-size: 15px;
+}
+
+.shared-page__list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.shared-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.shared-item__from {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px;
+}
+
+.shared-item__avatar {
+  width: 36px;
+  height: 36px;
+  border: 2px solid $ink;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.shared-item__from-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.shared-item__from-name {
+  color: $ink;
+  font-size: 14px;
+
+  a {
+    color: $ink;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.shared-item__date {
+  color: #6b6b76;
+  font-size: 12px;
+}
+
+.shared-page__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 40px;
+  background: #fffdf7;
+  border: 2px solid $ink;
+  border-radius: 24px;
+  text-align: center;
+}
+
+.shared-page__badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 2px solid $ink;
+  border-radius: 12px;
+  background: #bef264;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.shared-page__empty-title {
+  margin: 8px 0 0;
+  color: $ink;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.shared-page__empty-text {
+  margin: 0;
+  max-width: 460px;
+  color: #2b2a3a;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.shared-page__retry {
+  margin-top: 8px;
+  padding: 8px 16px;
+  border: 2px solid $ink;
+  border-radius: 12px;
+  background: $accent;
+  color: $ink;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}

@@ -13,6 +13,10 @@ export class UserService {
     return this.http.get<any>(`${environment.apiUrl}/users`);
   }
 
+  getDirectory() {
+    return this.http.get<any[]>(`${environment.apiUrl}/users/directory`);
+  }
+
   getProfile(username: string) {
     return this.http.get<any>(`${environment.apiUrl}/users/${username}`);
   }
@@ -29,5 +33,9 @@ export class UserService {
     return this.http.patch<any>(`${environment.apiUrl}/users/${id}/status`, {
       isActive,
     });
+  }
+
+  updateProfile(data: any) {
+    return this.http.patch<any>(`${environment.apiUrl}/users/me`, toFormData(data));
   }
 }

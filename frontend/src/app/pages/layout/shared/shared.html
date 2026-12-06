@@ -1,0 +1,61 @@
+<p-confirmdialog />
+<p-toast position="top-center" />
+
+<section class="shared-page">
+  <header class="shared-page__header">
+    <h1 class="shared-page__title">Compartidos conmigo</h1>
+    <p class="shared-page__subtitle">
+      Publicaciones que otros usuarios compartieron con vos.
+    </p>
+  </header>
+
+  @if (isLoading()) {
+    <app-post-card-skeleton />
+  } @else if (loadFailed()) {
+    <div class="shared-page__empty">
+      <p>No se pudieron cargar los compartidos.</p>
+      <button type="button" class="shared-page__retry" (click)="load()">Reintentar</button>
+    </div>
+  } @else if (shares().length === 0) {
+    <div class="shared-page__empty">
+      <span class="shared-page__badge">SIN COMPARTIDOS</span>
+      <h2 class="shared-page__empty-title">Todavía nadie te compartió nada</h2>
+      <p class="shared-page__empty-text">
+        Cuando otro usuario comparta una publicación con vos, la vas a ver acá.
+      </p>
+    </div>
+  } @else {
+    <div class="shared-page__list">
+      @for (share of shares(); track share._id) {
+        <article class="shared-item">
+          <div class="shared-item__from">
+            <img
+              class="shared-item__avatar"
+              [src]="share.from?.avatarUrl"
+              [alt]="share.from?.firstName"
+            />
+            <div class="shared-item__from-text">
+              <span class="shared-item__from-name">
+                <a [routerLink]="['/', share.from?.username]">
+                  {{ share.from?.firstName }} {{ share.from?.lastName }}
+                </a>
+                te compartió esta publicación
+              </span>
+              <time class="shared-item__date" [attr.datetime]="share.createdAt">
+                {{ share.createdAt | timeAgo }}
+              </time>
+            </div>
+          </div>
+
+          <app-post-card
+            [post]="share.post"
+            (click)="openPost(share.post)"
+            (likeToggled)="onLikeToggled(share.post)"
+            (saveToggled)="onSaveToggled(share.post)"
+            (deleteRequested)="onDeleteRequested($event)"
+          />
+        </article>
+      }
+    </div>
+  }
+</section>

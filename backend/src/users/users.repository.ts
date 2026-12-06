@@ -25,6 +25,15 @@ export class UsersRepository {
       .exec();
   }
 
+  async findDirectory(excludeId: string) {
+    return await this.userModel
+      .find({ isActive: true, _id: { $ne: excludeId } })
+      .select('_id firstName lastName username avatarUrl')
+      .sort({ firstName: 1 })
+      .lean()
+      .exec();
+  }
+
   async findByEmailOrUsername(
     identifier: string,
   ): Promise<UserDocument | null> {
@@ -45,6 +54,18 @@ export class UsersRepository {
     return await this.userModel
       .findByIdAndUpdate(id, { isActive }, { new: true })
       .select('_id firstName lastName avatarUrl role isActive')
+      .exec();
+  }
+
+  async findByUsername(username: string): Promise<UserDocument | null> {
+    return await this.userModel.findOne({ username }).exec();
+  }
+
+  async updateProfile(id: string, data: Partial<User>) {
+    return await this.userModel
+      .findByIdAndUpdate(id, data, { new: true })
+      .select('-password')
+      .lean()
       .exec();
   }
 }

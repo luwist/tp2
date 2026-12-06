@@ -9,6 +9,13 @@ import { Auth } from '@app/components/auth/auth';
 import { AuthService } from '@app/services/auth/auth.service';
 import { AccountDisabled } from './account-disabled/account-disabled';
 
+interface QuickAccount {
+  role: 'Admin' | 'Usuario';
+  username: string;
+  email: string;
+  password: string;
+}
+
 @Component({
   imports: [
     ReactiveFormsModule,
@@ -32,6 +39,12 @@ export class Login {
 
   isLoading = signal(false);
 
+  readonly quickAccounts: QuickAccount[] = [
+    { role: 'Admin', username: 'luwist', email: 'jvilchez@dessin.com', password: 'admin1234' },
+    { role: 'Usuario', username: 'joacoperez', email: 'jperez@gmail.com', password: 'Password1' },
+    { role: 'Usuario', username: 'agus.gomez', email: 'agomez@gmail.com', password: 'Password1' },
+  ];
+
   form = new FormGroup({
     email: new FormControl('', {
       nonNullable: true,
@@ -45,6 +58,11 @@ export class Login {
 
   getFormControl(controlName: string) {
     return this.form.get(controlName);
+  }
+
+  onQuickLogin(account: QuickAccount) {
+    this.form.setValue({ email: account.email, password: account.password });
+    this.onLogin();
   }
 
   onLogin() {

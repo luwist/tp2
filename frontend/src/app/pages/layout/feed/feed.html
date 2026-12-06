@@ -10,7 +10,9 @@
     <div class="posts-page__header">
       <h1 class="posts-page__title">Publicaciones</h1>
 
-      <p-selectbutton
+      <p-select
+        styleClass="posts-page__sort"
+        [style]="{ minWidth: '12rem' }"
         [options]="sortOptions"
         optionLabel="label"
         optionValue="value"

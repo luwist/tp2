@@ -1,3 +1,7 @@
+:root {
+  --header-height: 80px;
+}
+
 html{
   box-sizing: border-box;
   font-size: 16px;
@@ -24,6 +28,16 @@ body {
   .p-component {
     font-family: "Bricolage Grotesque", sans-serif;
   }
+
+ &::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/design-pattern.svg') repeat;
+  background-size: 380px 360px;
+}
 }
 
 .fields {

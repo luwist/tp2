@@ -11,7 +11,6 @@ import { FormsModule } from '@angular/forms';
 import { ToastModule } from '@openng/optimus-ui/toast';
 import { Router, RouterLink } from '@angular/router';
 import { ProfileCard } from './profile-card/profile-card';
-import { SelectButtonModule } from '@openng/optimus-ui/selectbutton';
 import { InfiniteScroll } from '@app/directives';
 import { RecentPostsCard } from '@app/components';
 
@@ -25,7 +24,6 @@ import { RecentPostsCard } from '@app/components';
     ToastModule,
     RouterLink,
     ProfileCard,
-    SelectButtonModule,
     InfiniteScroll,
     RecentPostsCard,
   ],
@@ -45,6 +43,7 @@ export class Feed {
   protected readonly skeletons = [1, 2, 3];
 
   private readonly pendingLikes = new Set<string>();
+  private readonly pendingSaves = new Set<string>();
 
   protected readonly isLoading = signal(true);
   protected readonly isLoadingMore = signal(false);
@@ -60,6 +59,8 @@ export class Feed {
   protected readonly sortOptions = [
     { label: 'Recientes', value: 'date' },
     { label: 'Más me gusta', value: 'likes' },
+    { label: 'Más guardadas', value: 'saves' },
+    { label: 'Más compartidas', value: 'shares' },
   ];
 
   ngOnInit() {
@@ -123,6 +124,30 @@ export class Feed {
           likedByMe: wasLiked,
           likesCount: post.likesCount,
         }),
+    });
+  }
+
+  onSaveToggled(post: any) {
+    if (this.pendingSaves.has(post._id)) return;
+    this.pendingSaves.add(post._id);
+    const wasSaved = post.savedByMe;
+    this.patchPost(post._id, { savedByMe: !wasSaved });
+    const request$ = wasSaved ? this._postService.unsave(post._id) : this._postService.save(post._id);
+    request$.pipe(finalize(() => this.pendingSaves.delete(post._id))).subscribe({
+      next: (res: any) => {
+        this.patchPost(post._id, res);
+        this.messageService.add({
+          severity: wasSaved ? 'error' : 'success',
+          summary: wasSaved ? 'Publicación quitada de guardados' : 'Publicación guardada',
+        });
+      },
+      error: () => {
+        this.patchPost(post._id, { savedByMe: wasSaved });
+        this.messageService.add({
+          severity: 'error',
+          summary: 'No se pudo actualizar el guardado',
+        });
+      },
     });
   }
 

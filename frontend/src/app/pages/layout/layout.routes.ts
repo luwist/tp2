@@ -18,6 +18,11 @@ export const routes: Routes = [
         loadChildren: () => import('./admin/admin.routes').then((m) => m.routes),
       },
       {
+        path: 'compartidos',
+        title: 'Compartidos',
+        loadComponent: () => import('./shared/shared').then((m) => m.Shared),
+      },
+      {
         path: ':username',
         title: 'Profile',
         loadComponent: () => import('./profile/profile').then((m) => m.Profile),

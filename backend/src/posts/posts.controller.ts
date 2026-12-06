@@ -63,13 +63,20 @@ export class PostsController {
       new DefaultValuePipe(PostSort.Date),
       new ParseEnumPipe(PostSort, {
         exceptionFactory: () =>
-          new BadRequestException('Invalid sort option. Use "date" or "likes"'),
+          new BadRequestException(
+            'Invalid sort option. Use "date", "likes", "saves" or "shares"',
+          ),
       }),
     )
     sortBy: PostSort,
     @Req() request: any,
   ) {
     return this.postsService.findFeed(request.user.username, page, sortBy);
+  }
+
+  @Get('saved')
+  getSaved(@Req() request: any) {
+    return this.postsService.getSaved(request.user.username);
   }
 
   @Get(':id')
@@ -85,6 +92,16 @@ export class PostsController {
   @Delete(':id/like')
   unlike(@Param('id') id: string, @Req() req: any) {
     return this.postsService.unlike(id, req.user.username);
+  }
+
+  @Post(':id/save')
+  save(@Param('id') id: string, @Req() req: any) {
+    return this.postsService.save(id, req.user.username);
+  }
+
+  @Delete(':id/save')
+  unsave(@Param('id') id: string, @Req() req: any) {
+    return this.postsService.unsave(id, req.user.username);
   }
 
   @Delete(':id')
