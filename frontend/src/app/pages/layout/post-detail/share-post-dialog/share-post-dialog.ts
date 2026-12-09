@@ -6,9 +6,10 @@ import { ButtonModule } from '@openng/optimus-ui/button';
 import { MessageService } from '@openng/optimus-ui/api';
 import { ShareService } from '@app/services/share/share.service';
 import { UserService } from '@app/services';
+import { CopyToClipboard } from '@app/directives';
 
 @Component({
-  imports: [FormsModule, DialogModule, InputTextModule, ButtonModule],
+  imports: [FormsModule, DialogModule, InputTextModule, ButtonModule, CopyToClipboard],
   selector: 'app-share-post-dialog',
   templateUrl: './share-post-dialog.html',
   styleUrl: './share-post-dialog.scss',
@@ -78,6 +79,18 @@ export class SharePostDialog {
 
   protected close() {
     this.visible.set(false);
+  }
+
+  protected readonly postLink = computed(
+    () => `${window.location.origin}/posts/${this.postId()}`,
+  );
+
+  protected onLinkCopied() {
+    this.messageService.add({ severity: 'success', summary: 'Enlace copiado' });
+  }
+
+  protected onCopyFailed() {
+    this.messageService.add({ severity: 'error', summary: 'No se pudo copiar el enlace' });
   }
 
   protected confirm() {

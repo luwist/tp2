@@ -46,6 +46,16 @@
     }
   </div>
 
+  <button
+  type="button"
+  class="share-dialog__button"
+  [appCopyToClipboard]="postLink()"
+  (copied)="onLinkCopied()"
+  (copyFailed)="onCopyFailed()"
+>
+  Copiar enlace
+</button>
+
   <div class="share-dialog__actions">
     <button type="button" class="share-dialog__button" (click)="close()">Cancelar</button>
     <button

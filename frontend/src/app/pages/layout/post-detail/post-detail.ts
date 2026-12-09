@@ -10,10 +10,11 @@ import { PostCard } from '../feed/post-card/post-card';
 import { PostCardSkeleton } from '../feed/post-card-skeleton/post-card-skeleton';
 import { CommentService, PostComment } from '@app/services';
 import { AuthService } from '@app/services/auth/auth.service';
-import { TimeAgoPipe } from '@app/pipes';
+import { PluralizePipe, TimeAgoPipe } from '@app/pipes';
 import { Pagination } from '@app/dto/responses/paginated.response';
 import { ProfileCard } from '../feed/profile-card/profile-card';
 import { RecentPostsCard } from '@app/components';
+import { AutoResize } from '@app/directives';
 
 const MAX_COMMENT_LENGTH = 500;
 const COMMENTS_PAGE_SIZE = 5;
@@ -27,6 +28,8 @@ const COMMENTS_PAGE_SIZE = 5;
     ReactiveFormsModule,
     RouterLink,
     TimeAgoPipe,
+    AutoResize,
+    PluralizePipe,
     ProfileCard,
     RecentPostsCard,
   ],

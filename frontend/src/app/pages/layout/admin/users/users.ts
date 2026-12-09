@@ -10,6 +10,7 @@ import { MessageService } from '@openng/optimus-ui/api';
 import { CreateUser } from './create-user/create-user';
 import { UserService } from '@app/services';
 import { finalize } from 'rxjs';
+import { PluralizePipe } from '@app/pipes';
 
 @Component({
   imports: [
@@ -20,6 +21,7 @@ import { finalize } from 'rxjs';
     TagModule,
     ToggleSwitchModule,
     ToastModule,
+    PluralizePipe,
     CreateUser,
   ],
   selector: 'app-users',

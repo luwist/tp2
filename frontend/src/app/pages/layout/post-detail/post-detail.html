@@ -31,7 +31,10 @@
     <section class="post-detail__comments">
       <header class="post-detail__comments-header">
         <h2 class="post-detail__comments-title">Comentarios</h2>
-        <span class="post-detail__comments-badge">
+        <span
+          class="post-detail__comments-badge"
+          [attr.aria-label]="totalComments() | pluralize: 'comentario' : 'comentarios'"
+        >
           {{ totalComments() }}
         </span>
       </header>
@@ -44,6 +47,7 @@
           aria-label="Escribir un comentario"
           [maxlength]="maxLength"
           [formControl]="commentControl"
+          appAutoResize
         ></textarea>
 
         <div class="comment-form__footer">

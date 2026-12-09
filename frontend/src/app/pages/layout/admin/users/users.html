@@ -2,7 +2,7 @@
 
 <section class="users">
   <header class="users__toolbar">
-    <p class="users__count">{{ users().length }} cuentas registradas</p>
+    <p class="users__count">{{ users().length | pluralize: 'cuenta registrada' : 'cuentas registradas' }}</p>
 
     <p-button styleClass="users__create" label="Crear usuario" (onClick)="onCreateUser()" />
   </header>
