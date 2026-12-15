@@ -63,8 +63,8 @@
           </button>
         }
       </div>
-      @if (activeTab() === 'posts' && posts().length > 0) {
-        <span class="user-posts__badge">{{ posts().length }}</span>
+      @if (activeTab() === 'posts' && postsTotal() > 0) {
+        <span class="user-posts__badge">{{ postsTotal() }}</span>
       }
       @if (activeTab() === 'saved' && savedPosts().length > 0) {
         <span class="user-posts__badge">{{ savedPosts().length }}</span>
@@ -72,18 +72,48 @@
     </div>
 
     @if (activeTab() === 'posts') {
-      <div class="user-posts__grid">
-        @for (post of posts(); track post._id) {
-          <app-post-card
-            [post]="post"
-            [showAuthor]="false"
-            (click)="openPost(post)"
-            (likeToggled)="onLikeToggled(post)"
-            (saveToggled)="onSaveToggled($event)"
-            (deleteRequested)="onDeleteRequested($event)"
-          />
+      <div class="user-posts__carousel">
+        @if (postsTotalPages() > 1) {
+          <button
+            type="button"
+            class="user-posts__nav user-posts__nav--prev"
+            aria-label="Publicaciones anteriores"
+            [disabled]="postsPage() <= 1 || loadingPosts()"
+            (click)="prevPosts()"
+          >
+            <i class="pi pi-chevron-left"></i>
+          </button>
+        }
+
+        <div class="user-posts__grid" [class.user-posts__grid--loading]="loadingPosts()">
+          @for (post of posts(); track post._id) {
+            <app-post-card
+              [post]="post"
+              [showAuthor]="false"
+              (click)="openPost(post)"
+              (likeToggled)="onLikeToggled(post)"
+              (saveToggled)="onSaveToggled($event)"
+              (deleteRequested)="onDeleteRequested($event)"
+            />
+          }
+        </div>
+
+        @if (postsTotalPages() > 1) {
+          <button
+            type="button"
+            class="user-posts__nav user-posts__nav--next"
+            aria-label="Publicaciones siguientes"
+            [disabled]="postsPage() >= postsTotalPages() || loadingPosts()"
+            (click)="nextPosts()"
+          >
+            <i class="pi pi-chevron-right"></i>
+          </button>
         }
       </div>
+
+      @if (postsTotalPages() > 1) {
+        <p class="user-posts__range">{{ postsRangeLabel() }}</p>
+      }
 
       @if (!loading() && posts().length == 0) {
         <div class="empty-feed">

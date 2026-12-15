@@ -78,7 +78,12 @@ export class UsersService {
       }
     }
 
-    const posts = await this.postsRepository.findListPostByUserId(user._id);
+    const page = 1;
+    const limit = 3;
+    const [posts, totalPosts] = await Promise.all([
+      this.postsRepository.findListPostByUserId(user._id, page, limit),
+      this.postsRepository.countPostsByUserId(user._id),
+    ]);
 
     const viewer = viewerUsername
       ? await this.usersRepository.findByEmailOrUsername(viewerUsername)
@@ -92,9 +97,18 @@ export class UsersService {
       savedByMe: viewerId ? savedBy.some((id: any) => id.equals(viewerId)) : false,
     }));
 
+    const totalPages = Math.max(1, Math.ceil(totalPosts / limit));
+
     return {
       ...user,
       posts: mappedPosts,
+      postsPagination: {
+        total_records: totalPosts,
+        current_page: page,
+        total_pages: totalPages,
+        next_page: page < totalPages ? page + 1 : null,
+        prev_page: null,
+      },
     };
   }
 

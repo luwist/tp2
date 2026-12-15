@@ -16,7 +16,11 @@ export class PostService {
   }
 
   create(data: any, images: File[] = []) {
-    return this.http.post<any>(`${environment.apiUrl}/posts`, toFormData(data));
+    const formData = toFormData(data);
+
+    images.forEach((image) => formData.append('images', image));
+
+    return this.http.post<any>(`${environment.apiUrl}/posts`, formData);
   }
 
   delete(postId: string) {

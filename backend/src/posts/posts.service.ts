@@ -37,6 +37,10 @@ export class PostsService {
       files.map((file) => this.storageService.upload(file)),
     );
 
+    console.log('IMAGEN UPLOADED LINEA 40');
+    console.log(files);
+    console.log(imageUrls);
+
     return this.postsRepository.create({
       title: dto.title,
       body: dto.body,
@@ -181,27 +185,33 @@ export class PostsService {
   async save(postId: string, username: string) {
     const user = await this.usersRepository.findByEmailOrUsername(username);
     if (!user) throw new NotFoundException('User not found');
-    if (!isValidObjectId(postId)) throw new BadRequestException('Invalid post id');
+    if (!isValidObjectId(postId))
+      throw new BadRequestException('Invalid post id');
 
     const post = await this.postsRepository.findByIdAndUpdate(postId, {
       $addToSet: { savedBy: new Types.ObjectId(user._id) },
     });
     if (!post) throw new NotFoundException('Post not found');
 
-    return { savedByMe: (post.savedBy ?? []).some((id: any) => id.equals(user._id)) };
+    return {
+      savedByMe: (post.savedBy ?? []).some((id: any) => id.equals(user._id)),
+    };
   }
 
   async unsave(postId: string, username: string) {
     const user = await this.usersRepository.findByEmailOrUsername(username);
     if (!user) throw new NotFoundException('User not found');
-    if (!isValidObjectId(postId)) throw new BadRequestException('Invalid post id');
+    if (!isValidObjectId(postId))
+      throw new BadRequestException('Invalid post id');
 
     const post = await this.postsRepository.findByIdAndUpdate(postId, {
       $pull: { savedBy: new Types.ObjectId(user._id) },
     });
     if (!post) throw new NotFoundException('Post not found');
 
-    return { savedByMe: (post.savedBy ?? []).some((id: any) => id.equals(user._id)) };
+    return {
+      savedByMe: (post.savedBy ?? []).some((id: any) => id.equals(user._id)),
+    };
   }
 
   async getSaved(username: string) {
@@ -215,6 +225,49 @@ export class PostsService {
       likedByMe: likes.some((likeId: any) => likeId.equals(me)),
       savedByMe: true,
     }));
+  }
+
+  async findByUser(
+    username: string,
+    viewerUsername: string,
+    page: number,
+    limit: number,
+  ) {
+    const user = await this.usersRepository.findByEmailOrUsername(username);
+    if (!user) throw new NotFoundException('User not found');
+
+    const viewer = await this.usersRepository.findByEmailOrUsername(viewerUsername);
+    if (!viewer) throw new NotFoundException('User not found');
+
+    const currentPage = Math.max(1, page);
+    const pageSize = Math.min(20, Math.max(1, limit));
+    const userId = new Types.ObjectId(user._id);
+    const viewerId = new Types.ObjectId(viewer._id);
+
+    const [posts, totalRecords] = await Promise.all([
+      this.postsRepository.findListPostByUserId(userId, currentPage, pageSize),
+      this.postsRepository.countPostsByUserId(userId),
+    ]);
+
+    const data = posts.map(({ likes = [], savedBy = [], ...rest }: any) => ({
+      ...rest,
+      likesCount: likes.length,
+      likedByMe: likes.some((likeId: any) => likeId.equals(viewerId)),
+      savedByMe: savedBy.some((id: any) => id.equals(viewerId)),
+    }));
+
+    const totalPages = Math.max(1, Math.ceil(totalRecords / pageSize));
+
+    return {
+      data,
+      pagination: {
+        total_records: totalRecords,
+        current_page: currentPage,
+        total_pages: totalPages,
+        next_page: currentPage < totalPages ? currentPage + 1 : null,
+        prev_page: currentPage > 1 ? currentPage - 1 : null,
+      },
+    };
   }
 
   async delete(postId: string, username: string) {

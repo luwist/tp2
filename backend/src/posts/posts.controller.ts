@@ -79,6 +79,21 @@ export class PostsController {
     return this.postsService.getSaved(request.user.username);
   }
 
+  @Get('user/:username')
+  findByUser(
+    @Param('username') username: string,
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query('limit', new DefaultValuePipe(3), ParseIntPipe) limit: number,
+    @Req() request: any,
+  ) {
+    return this.postsService.findByUser(
+      username,
+      request.user.username,
+      page,
+      limit,
+    );
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string, @Req() request: any) {
     return this.postsService.findOne(id, request.user.username);

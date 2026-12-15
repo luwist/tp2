@@ -40,7 +40,18 @@ export class Profile {
   readonly loading = signal(true);
   readonly notFound = signal(false);
   readonly editVisible = signal(false);
+  readonly postsPage = signal(1);
+  readonly postsTotal = signal(0);
+  readonly postsTotalPages = signal(1);
+  readonly loadingPosts = signal(false);
   readonly isOwn = computed(() => this.auth.currentUser()?.username === this.username());
+  readonly postsRangeLabel = computed(() => {
+    const total = this.postsTotal();
+    if (!total) return '0 de 0';
+    const start = (this.postsPage() - 1) * 3 + 1;
+    const end = Math.min(this.postsPage() * 3, total);
+    return `${start}-${end} de ${total}`;
+  });
 
   ngOnInit() {
     const username = this._route.snapshot.paramMap.get('username')!;
@@ -51,6 +62,7 @@ export class Profile {
   private load(username: string) {
     this.loading.set(true);
     this.notFound.set(false);
+    this.postsPage.set(1);
     const requests: any = { profile: this.usersService.getProfile(username) };
     if (this.auth.currentUser()?.username === username) {
       requests.saved = this.postsService.getSaved();
@@ -63,9 +75,38 @@ export class Profile {
           this.posts.set(profile.posts ?? []);
           this.savedPosts.set(saved ?? []);
           this.username.set(profile.username);
+          const pagination = profile.postsPagination;
+          this.postsTotal.set(pagination?.total_records ?? this.posts().length);
+          this.postsTotalPages.set(pagination?.total_pages ?? 1);
+          this.postsPage.set(pagination?.current_page ?? 1);
         },
         error: () => this.notFound.set(true),
       });
+  }
+
+  loadPosts(page: number) {
+    const target = Math.min(Math.max(1, page), this.postsTotalPages());
+    if (target === this.postsPage() || this.loadingPosts()) return;
+    this.loadingPosts.set(true);
+    this.postsService
+      .getByUser(this.username(), target, 3)
+      .pipe(finalize(() => this.loadingPosts.set(false)))
+      .subscribe({
+        next: (res) => {
+          this.posts.set(res.data ?? []);
+          this.postsPage.set(res.pagination?.current_page ?? target);
+          this.postsTotal.set(res.pagination?.total_records ?? 0);
+          this.postsTotalPages.set(res.pagination?.total_pages ?? 1);
+        },
+      });
+  }
+
+  prevPosts() {
+    this.loadPosts(this.postsPage() - 1);
+  }
+
+  nextPosts() {
+    this.loadPosts(this.postsPage() + 1);
   }
 
   setTab(tab: 'posts' | 'saved') {
@@ -99,7 +140,16 @@ export class Profile {
       accept: () =>
         this.postsService.delete(post._id).subscribe({
           next: () => {
+            const nextTotal = Math.max(0, this.postsTotal() - 1);
+            const nextTotalPages = Math.max(1, Math.ceil(nextTotal / 3));
+            const targetPage = Math.min(this.postsPage(), nextTotalPages);
+            this.postsTotal.set(nextTotal);
+            this.postsTotalPages.set(nextTotalPages);
             this.posts.update((list) => list.filter((p) => p._id !== post._id));
+            if (this.posts().length === 0 || targetPage !== this.postsPage()) {
+              this.postsPage.set(0);
+              this.loadPosts(targetPage);
+            }
             this.messageService.add({
               severity: 'success',
               summary: 'Publicacion eliminada correctamente',

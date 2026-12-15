@@ -15,6 +15,12 @@ export class PostService {
     });
   }
 
+  getByUser(username: string, page = 1, limit = 3) {
+    return this.http.get<any>(`${environment.apiUrl}/posts/user/${username}`, {
+      params: { page, limit },
+    });
+  }
+
   getById(postId: string) {
     return this.http.get<any>(`${environment.apiUrl}/posts/${postId}`);
   }

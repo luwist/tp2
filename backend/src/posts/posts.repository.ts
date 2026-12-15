@@ -14,17 +14,31 @@ export class PostsRepository {
     return await this.postModel.create(data);
   }
 
-  async findListPostByUserId(userId: Types.ObjectId) {
+  async findListPostByUserId(
+    userId: Types.ObjectId,
+    page = 1,
+    limit = 3,
+  ) {
+    const skip = (Math.max(1, page) - 1) * limit;
+
     return await this.postModel
       .find({
         isActive: true,
         author: { $eq: userId },
       })
       .sort({ createdAt: -1 })
-      .limit(3)
+      .skip(skip)
+      .limit(limit)
       .populate('author', 'firstName lastName username avatarUrl')
       .lean()
       .exec();
+  }
+
+  async countPostsByUserId(userId: Types.ObjectId) {
+    return await this.postModel.countDocuments({
+      isActive: true,
+      author: { $eq: userId },
+    });
   }
 
   async findListPost(
